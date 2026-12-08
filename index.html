@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matrix Studio</title>
+<meta name="description" content="Make beautiful 2×2 matrices in your browser: impact vs effort, Eisenhower, risk, stakeholder, BCG growth–share, SWOT and more. Add your data, pick a theme, export PNG or SVG.">
+<meta name="application-name" content="Matrix Studio">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Matrix Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Matrix Studio">
+<meta property="og:title" content="Matrix Studio: beautiful 2×2 matrices">
+<meta property="og:description" content="Add your data, pick a theme, export a presentation-ready 2×2 matrix as PNG or SVG.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontcss" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=DM+Sans:wght@400;600;700&family=Fraunces:wght@600&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;600&family=Inter:wght@400;600;800&family=Lora:wght@700&family=Manrope:wght@400;600;700;800&family=Montserrat:wght@400;600;800&family=Newsreader:wght@600&family=Space+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{var a=localStorage.getItem('matrix-studio:v1:appearance');if(a==='light'||a==='dark')document.documentElement.dataset.theme=a}catch(e){}</script>
+<script defer src="js/config.js"></script>
+<script defer src="js/render.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<noscript><p>Matrix Studio needs JavaScript to draw and edit matrices. Please turn it on and reload.</p></noscript>
+<div class="app">
+<header>
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="2" fill="currentColor" opacity=".22"/><rect x="14" y="1" width="11" height="11" rx="2" fill="#ffd84a"/><rect x="1" y="14" width="11" height="11" rx="2" fill="currentColor" opacity=".1"/><rect x="14" y="14" width="11" height="11" rx="2" fill="currentColor" opacity=".22"/><circle cx="19.5" cy="6.5" r="2.4" fill="#101418"/></svg><span>Matrix Studio</span></div>
+  <button class="btn ic" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button class="btn ic" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  <button class="btn ic" id="moreBtn" aria-label="More options" title="More options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  <button class="btn pri" id="expBtn" aria-haspopup="true" aria-expanded="false">Export <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+
+  <div class="menu" id="exp" hidden>
+    <div class="mh">Image</div>
+    <label class="f">Width<select id="e-w"><option value="1600">1600 px</option><option value="2400" selected>2400 px</option><option value="3200">3200 px, for print</option></select></label>
+    <label class="chk"><input type="checkbox" id="e-tr">Transparent background</label>
+    <div class="mrow"><button class="btn pri" data-x="png">Download PNG</button><button class="btn" data-x="svg">Download SVG</button><button class="btn" data-x="copy">Copy image</button><button class="btn" data-x="copysvg">Copy SVG code</button></div>
+    <div class="mh">Share</div>
+    <button class="btn" data-x="share">Copy share link</button>
+    <p class="hint">The link carries the whole matrix. Nothing is uploaded.</p>
+    <div class="mh">Project</div>
+    <div class="mrow"><button class="btn" data-x="json">Save project file</button><button class="btn" data-x="open">Open project file</button></div>
+  </div>
+
+  <div class="menu" id="more" hidden>
+    <div class="mh">Appearance</div>
+    <div class="seg" role="radiogroup" aria-label="App appearance">
+      <label><input type="radio" name="appear" value="auto"><span>Auto</span></label>
+      <label><input type="radio" name="appear" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appear" value="dark"><span>Dark</span></label>
+    </div>
+    <div>
+      <button class="mi" id="helpBtn">Keyboard shortcuts and tips</button>
+      <button class="mi install-only" id="installBtn" hidden>Install as an app</button>
+      <button class="mi" id="resetAll">Start a blank matrix</button>
+    </div>
+    <p class="hint">Your work is saved in this browser automatically and never leaves your device.</p>
+    <p class="ver" id="ver"></p>
+  </div>
+</header>
+
+<main class="stage" id="stage"><canvas id="cv" tabindex="0" role="img" aria-label="2 by 2 matrix"></canvas><div class="ro" id="ro"></div></main>
+
+<aside aria-label="Editor">
+  <nav class="tabs" role="tablist" aria-label="Editor sections">
+    <button class="tab" role="tab" id="t-content" aria-controls="p-content" data-tab="content" aria-selected="true">Content</button>
+    <button class="tab" role="tab" id="t-data" aria-controls="p-data" data-tab="data" aria-selected="false">Data</button>
+    <button class="tab" role="tab" id="t-design" aria-controls="p-design" data-tab="design" aria-selected="false">Design</button>
+    <button class="tab" role="tab" id="t-tpl" aria-controls="p-tpl" data-tab="tpl" aria-selected="false">Templates</button>
+  </nav>
+
+  <section class="pane" id="p-content" role="tabpanel" aria-labelledby="t-content">
+    <h3>Headline</h3>
+    <div class="st">
+      <label class="f">Title<input id="f-title" data-k="title"></label>
+      <label class="f">Subtitle<textarea id="f-sub" data-k="subtitle" rows="2"></textarea></label>
+      <label class="f">Footnote or source<input id="f-note" data-k="note"></label>
+    </div>
+    <h3>Horizontal axis</h3>
+    <div class="st">
+      <label class="f">Axis name<input id="f-xn" data-k="xl.n"></label>
+      <div class="g2"><label class="f">Low-end label<input id="f-xlo" data-k="xl.lo"></label><label class="f">High-end label<input id="f-xhi" data-k="xl.hi"></label></div>
+      <div class="g3"><label class="f">Min<input id="f-xmin" type="number" step="any" inputmode="decimal" data-k="x.min" data-num></label><label class="f">Split at<input id="f-xmid" type="number" step="any" inputmode="decimal" data-k="x.mid" data-num></label><label class="f">Max<input id="f-xmax" type="number" step="any" inputmode="decimal" data-k="x.max" data-num></label></div>
+      <label class="chk"><input type="checkbox" id="f-xrev" data-k="x.rev">High values on the left</label>
+    </div>
+    <h3>Vertical axis</h3>
+    <div class="st">
+      <label class="f">Axis name<input id="f-yn" data-k="yl.n"></label>
+      <div class="g2"><label class="f">Low-end label<input id="f-ylo" data-k="yl.lo"></label><label class="f">High-end label<input id="f-yhi" data-k="yl.hi"></label></div>
+      <div class="g3"><label class="f">Min<input id="f-ymin" type="number" step="any" inputmode="decimal" data-k="y.min" data-num></label><label class="f">Split at<input id="f-ymid" type="number" step="any" inputmode="decimal" data-k="y.mid" data-num></label><label class="f">Max<input id="f-ymax" type="number" step="any" inputmode="decimal" data-k="y.max" data-num></label></div>
+      <label class="chk"><input type="checkbox" id="f-yrev" data-k="y.rev">High values at the bottom</label>
+    </div>
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <div class="acts"><button class="btn" id="fit">Fit ranges to data</button><button class="btn" id="swap">Swap axes</button></div>
+    <h3>Quadrants</h3>
+    <p class="hint">Arranged as they appear on the matrix. Descriptions can run over several lines.</p>
+    <div class="qg">
+      <div class="qc"><b>Top left</b><input id="f-q0" data-k="q.0.t" placeholder="Title" aria-label="Top-left title"><textarea id="f-q0d" data-k="q.0.d" rows="3" placeholder="Description" aria-label="Top-left description"></textarea></div>
+      <div class="qc"><b>Top right</b><input id="f-q1" data-k="q.1.t" placeholder="Title" aria-label="Top-right title"><textarea id="f-q1d" data-k="q.1.d" rows="3" placeholder="Description" aria-label="Top-right description"></textarea></div>
+      <div class="qc"><b>Bottom left</b><input id="f-q2" data-k="q.2.t" placeholder="Title" aria-label="Bottom-left title"><textarea id="f-q2d" data-k="q.2.d" rows="3" placeholder="Description" aria-label="Bottom-left description"></textarea></div>
+      <div class="qc"><b>Bottom right</b><input id="f-q3" data-k="q.3.t" placeholder="Title" aria-label="Bottom-right title"><textarea id="f-q3d" data-k="q.3.d" rows="3" placeholder="Description" aria-label="Bottom-right description"></textarea></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-data" role="tabpanel" aria-labelledby="t-data" hidden>
+    <div class="bar"><h3 id="cnt">Points</h3><button class="btn pri" id="add">Add point</button></div>
+    <p class="hint">Drag points on the chart to move them. Double-click the chart to add one there. Arrow keys nudge the selected point; Delete removes it.</p>
+    <div class="ph" aria-hidden="true"><span>X</span><span>Y</span><span>Size</span><span>Group</span></div>
+    <div class="rows" id="rows"></div>
+    <datalist id="glist"></datalist>
+    <div id="sizeRow" style="margin-top:12px"><label class="f">Size represents<input id="f-sizeName" data-k="sizeName" placeholder="e.g. Revenue ($M)"></label></div>
+    <h3>Bring data in</h3>
+    <details class="paste"><summary>Paste from a spreadsheet</summary>
+      <p class="hint">Columns in order: name, x, y, size, group. Copy cells straight from Excel or Google Sheets, or paste CSV. A header row is detected automatically.</p>
+      <textarea id="pasteBox" rows="6" aria-label="Rows to import" placeholder="Name&#9;X&#9;Y&#9;Size&#9;Group&#10;Fix signup drop-off&#9;14&#9;88&#9;340&#9;Growth"></textarea>
+      <div class="g2"><button class="btn" id="pRep">Replace points</button><button class="btn" id="pApp">Add to points</button></div>
+    </details>
+    <div class="acts"><button class="btn" id="imp">Import CSV file</button><button class="btn" id="copyCsv">Copy as CSV</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="clr">Clear all points</button></div>
+    <p class="hint" style="margin-top:12px">You can also drop a CSV or project file anywhere on the page.</p>
+  </section>
+
+  <section class="pane" id="p-design" role="tabpanel" aria-labelledby="t-design" hidden>
+    <h3>Theme</h3>
+    <div class="tg" id="themes"></div>
+    <h3>Canvas shape</h3>
+    <div class="seg" role="radiogroup" aria-label="Aspect ratio">
+      <label><input type="radio" name="asp" value="4:3" data-k="o.aspect"><span>4:3</span></label>
+      <label><input type="radio" name="asp" value="16:9" data-k="o.aspect"><span>16:9 slide</span></label>
+      <label><input type="radio" name="asp" value="1:1" data-k="o.aspect"><span>Square</span></label>
+      <label><input type="radio" name="asp" value="4:5" data-k="o.aspect"><span>4:5 post</span></label>
+    </div>
+    <h3>Quadrant titles</h3>
+    <div class="st">
+      <div class="seg" role="radiogroup" aria-label="Quadrant title position">
+        <label><input type="radio" name="qp" value="outer" data-k="o.qpos"><span>Outer corners</span></label>
+        <label><input type="radio" name="qp" value="inner" data-k="o.qpos"><span>Top left</span></label>
+        <label><input type="radio" name="qp" value="center" data-k="o.qpos"><span>Centred</span></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-desc" data-k="o.desc">Show quadrant descriptions</label>
+      <label class="f">Highlight one quadrant<select id="f-hl" data-k="o.hl" data-num><option value="-1">None</option><option value="0">Top left</option><option value="1">Top right</option><option value="2">Bottom left</option><option value="3">Bottom right</option></select></label>
+    </div>
+    <h3>Points and labels</h3>
+    <div class="st">
+      <div class="seg" role="radiogroup" aria-label="Point labels">
+        <label><input type="radio" name="lb" value="name" data-k="o.labels"><span>Names</span></label>
+        <label><input type="radio" name="lb" value="number" data-k="o.labels"><span>Numbers + key</span></label>
+        <label><input type="radio" name="lb" value="none" data-k="o.labels"><span>None</span></label>
+      </div>
+      <label class="f"><span class="rv">Point size<output id="o-ptR"></output></span><input type="range" id="f-ptR" min="5" max="24" step="1" data-k="o.ptR"></label>
+      <label class="f"><span class="rv">Label size<output id="o-lbl"></output></span><input type="range" id="f-lbl" min="11" max="28" step="1" data-k="o.lbl"></label>
+      <label class="chk"><input type="checkbox" id="f-sizeBy" data-k="o.sizeBy">Size bubbles by the Size column</label>
+      <label class="chk"><input type="checkbox" id="f-legend" data-k="o.legend">Show legend for groups and size</label>
+    </div>
+    <h3>Axes</h3>
+    <div class="st">
+      <label class="chk"><input type="checkbox" id="f-arrows" data-k="o.arrows">Axis arrows</label>
+      <label class="chk"><input type="checkbox" id="f-ticks" data-k="o.ticks">Axis values at min, split and max</label>
+      <label class="chk"><input type="checkbox" id="f-grid" data-k="o.grid">Gridlines</label>
+    </div>
+    <h3>Fonts and colours</h3>
+    <div class="st">
+      <label class="f">Font pairing<select id="f-font" data-k="ov.font"></select></label>
+      <div class="cg">
+        <label><input type="color" id="c-bg" data-k="ov.bg">Background</label>
+        <label><input type="color" id="c-ink" data-k="ov.ink">Text</label>
+        <label><input type="color" id="c-pt" data-k="ov.pt">Points</label>
+        <span></span>
+        <label><input type="color" id="c-q0" data-k="ov.q0">Top left</label>
+        <label><input type="color" id="c-q1" data-k="ov.q1">Top right</label>
+        <label><input type="color" id="c-q2" data-k="ov.q2">Bottom left</label>
+        <label><input type="color" id="c-q3" data-k="ov.q3">Bottom right</label>
+      </div>
+      <button class="btn" id="resetC">Reset to theme colours</button>
+    </div>
+  </section>
+
+  <section class="pane" id="p-tpl" role="tabpanel" aria-labelledby="t-tpl" hidden>
+    <p class="hint">Start from a proven framework. Each comes with sample content you can overwrite, and Undo brings your previous matrix back.</p>
+    <label class="chk"><input type="checkbox" id="keepTheme">Keep my current theme</label>
+    <div class="tg" id="tpls" style="margin-top:8px"></div>
+  </section>
+</aside>
+</div>
+
+<dialog id="help" aria-labelledby="helpT">
+  <form method="dialog">
+    <h2 id="helpT">Shortcuts and tips</h2>
+    <table>
+      <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Undo</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></td><td>Redo (also <kbd>Ctrl</kbd> <kbd>Y</kbd>)</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save a project file</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>E</kbd></td><td>Download the matrix as PNG</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Nudge the selected point by 1% of the axis; hold <kbd>Shift</kbd> for 5%</td></tr>
+      <tr><td><kbd>Delete</kbd></td><td>Remove the selected point</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Deselect, or close a menu</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Open this help</td></tr>
+    </table>
+    <p class="hint" style="margin:0">On a Mac, use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.</p>
+    <h3>Tips</h3>
+    <ul>
+      <li>Drag any point on the chart. Double-click an empty spot to add a point there.</li>
+      <li>Click a title, axis name or quadrant title on the chart to jump to its field.</li>
+      <li>Copy cells from Excel or Google Sheets and paste them in Data. Header rows are recognised.</li>
+      <li>The split lines don't have to sit in the middle. Set "Split at" on each axis, for example 1.0× share in a growth–share chart.</li>
+      <li>Share links hold the entire matrix, so they work without an account or server.</li>
+    </ul>
+    <button class="btn pri" value="close">Done</button>
+  </form>
+</dialog>
+
+<input type="file" id="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
+<div class="drop" aria-hidden="true">Drop a CSV or project file to open it</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

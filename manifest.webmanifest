@@ -1,0 +1,24 @@
+{
+  "name": "Matrix Studio",
+  "short_name": "Matrix Studio",
+  "description": "Make beautiful 2×2 matrices: add your data, pick a theme, export PNG or SVG.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6e8eb",
+  "theme_color": "#ffffff",
+  "lang": "en",
+  "categories": ["productivity", "business", "design"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/desktop.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "Editing an impact vs effort matrix" },
+    { "src": "screenshots/mobile.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Matrix Studio on a phone" }
+  ]
+}
